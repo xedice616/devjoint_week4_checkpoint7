@@ -9,6 +9,7 @@ import com.devjoint.librarymanagementsystem.mapper.BookMapper;
 import com.devjoint.librarymanagementsystem.repository.AuthorRepository;
 import com.devjoint.librarymanagementsystem.repository.BookRepository;
 import com.devjoint.librarymanagementsystem.service.BookService;
+import com.devjoint.librarymanagementsystem.service.NotificationService;
 import com.devjoint.librarymanagementsystem.specification.BookSpecification;
 
 import lombok.RequiredArgsConstructor;
@@ -31,6 +32,7 @@ public class BookServiceImpl implements BookService {
     private final BookRepository bookRepository;
     private final AuthorRepository authorRepository;
     private final BookMapper bookMapper;
+    private final NotificationService notificationService;
 
 
     @Transactional
@@ -48,6 +50,10 @@ public class BookServiceImpl implements BookService {
         book.setAuthor(author);
 
         Book savedBook = bookRepository.save(book);
+        notificationService.sendEmailNotification(
+                "xadicadigital@gmail.com",
+                "Your book has been created successfully."
+        );
 
         return bookMapper.toResponse(savedBook);
     }
