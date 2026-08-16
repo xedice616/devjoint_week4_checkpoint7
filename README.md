@@ -1,223 +1,116 @@
-# Library Management System – Week 3 Checkpoint
+# Library Management System
+
+A backend application developed with Java and Spring Boot as part of the DevJoint Internship Program.
+
+The project implements a layered RESTful architecture for managing books, authors, members, and loans. During Week 4, the application was extended with advanced Spring Boot features focused on data access, file management, background processing, asynchronous execution, caching, configuration management, and API documentation.
+
+---
+
+## Author
+
+**Xədicə Əhmədova**
+
+Java Backend Developer
+
+---
 
 ## Project Overview
 
-During Week 3, the Library Management System was enhanced by implementing advanced Spring Boot features focused on performance, flexibility, transaction management, and testing. The project now includes dynamic filtering, optimized database queries, transaction rollback support, and expanded unit test coverage.
+The Library Management System provides a REST API for managing library resources and demonstrates practical implementation of commonly used backend development patterns and Spring Boot features.
+
+The Week 4 implementation focuses on extending the existing application with the following capabilities:
+
+- Advanced Spring Data JPA queries
+- Pagination and sorting
+- Search and dynamic filtering
+- JPQL and native SQL queries
+- EntityGraph-based data fetching
+- Multipart file upload and download
+- File type and size validation
+- Scheduled file cleanup
+- Asynchronous notification processing
+- Application-level caching
+- Cache invalidation
+- Externalized application configuration
+- Environment-based configuration
+- Swagger/OpenAPI documentation
 
 ---
 
-# Features Implemented
+## Technology Stack
 
-## 1. Dynamic Filtering with JPA Specifications
-
-Implemented dynamic filtering using Spring Data JPA Specifications.
-
-Books can now be filtered by:
-
-- Title
-- Publication Year
-- Availability
-
-Multiple filters can be combined within a single request without creating additional repository methods.
-
----
-
-## 2. Pagination and Sorting
-
-Pagination and sorting were implemented for service endpoints.
-
-Supported parameters:
-
-- page
-- size
-- sortBy
-- sortDirection
-
-Example:
-
-```http
-GET /books?page=0&size=10&sortBy=title&sortDirection=asc
-```
+| Technology | Purpose |
+|---|---|
+| Java | Backend development |
+| Spring Boot | Application framework |
+| Spring Web | REST API implementation |
+| Spring Data JPA | Data access layer |
+| Hibernate | ORM |
+| PostgreSQL | Relational database |
+| Maven | Build and dependency management |
+| Lombok | Boilerplate code reduction |
+| MapStruct | DTO and Entity mapping |
+| Spring Validation | Request validation |
+| Spring Cache | Application caching |
+| Spring Scheduling | Scheduled background tasks |
+| Spring Async | Asynchronous processing |
+| Springdoc OpenAPI | API documentation |
+| Git | Version control |
+| GitHub | Source code management |
 
 ---
 
-## 3. EntityGraph Optimization
+# Architecture
 
-Implemented EntityGraph to optimize fetching related entities and reduce unnecessary SQL queries.
+The project follows a layered architecture in order to maintain separation of concerns and make the application easier to maintain and extend.
 
-Example:
+```text
+Client
+   |
+   v
+Controller Layer
+   |
+   v
+Service Layer
+   |
+   v
+Repository Layer
+   |
+   v
+PostgreSQL
 
-```java
-@EntityGraph(attributePaths = {"author", "loans"})
-List<Book> findAll();
-```
 
-This approach helps prevent the N+1 query problem by loading associated entities in a single query.
 
----
 
-## 4. Transaction Management
 
-Implemented transaction management using Spring's `@Transactional` annotation.
-
-Loan creation is now executed inside a transaction to ensure database consistency.
-
-Transaction flow:
-
-- Validate book existence
-- Validate member existence
-- Check book availability
-- Update book availability
-- Save loan
-
-If any operation fails, the transaction is rolled back automatically.
-
----
-
-## 5. Rollback Scenario
-
-A rollback scenario was implemented and tested.
-
-If a user attempts to borrow a book that is already unavailable:
-
-- An `IllegalStateException` is thrown.
-- The loan is not saved.
-- The book availability remains unchanged.
-
-This guarantees data consistency.
-
----
-
-## 6. Unit Testing
-
-Service layer tests were implemented using JUnit 5 and Mockito.
-
-Test coverage includes:
-
-### AuthorService
-
-- Create Author
-- Get Author
-- Update Author
-- Delete Author
-
-### BookService
-
-- Create Book
-- Get Book
-- Update Book
-- Delete Book
-
-### MemberService
-
-- Create Member
-- Get Member
-- Update Member
-- Delete Member
-
-### LoanService
-
-- Create Loan
-- Get Loan
-- Update Loan
-- Delete Loan
-- Transaction Rollback Scenario
-
----
-
-## 7. Repository Improvements
-
-Implemented different query types.
-
-### Derived Query Methods
-
-```java
-findByTitleContainingIgnoreCase()
-findByAvailableTrue()
-findByPublicationYearGreaterThanEqual()
-```
-
-### JPQL Queries
-
-```java
-@Query(...)
-```
-
-### Native SQL Queries
-
-```java
-@Query(nativeQuery = true)
-```
-
----
-
-## 8. Performance Improvements
-
-Performance was improved by applying:
-
-- EntityGraph
-- Lazy Loading
-- Pagination
-- Sorting
-- JPA Specifications
-
-These optimizations reduce unnecessary database access and improve application efficiency.
-
----
-
-# Technologies Used
-
-- Java 17
-- Spring Boot
-- Spring Data JPA
-- Hibernate
-- PostgreSQL
-- Spring Transaction Management
-- JPA Specifications
-- EntityGraph
-- Lombok
-- MapStruct
-- JUnit 5
-- Mockito
-- Maven
-
----
-
-# Project Architecture
-
-```
 Controller
-    ↓
+    |
+    +---- DTO
+    |
+    v
 Service
-    ↓
+    |
+    +---- Mapper
+    |
+    +---- Specification
+    |
+    +---- Notification Service
+    |
+    +---- File Storage Service
+    |
+    v
 Repository
-    ↓
-Database
-```
-
----
-
-# Testing
-
-The project was tested using:
-
-- Swagger UI
-- JUnit 5
-- Mockito
-
-CRUD operations, filtering, pagination, sorting, transaction management, and rollback scenarios were verified successfully.
-
----
-
-# Week 3 Summary
-
-During this checkpoint, the project was extended with dynamic filtering using JPA Specifications, pagination and sorting, EntityGraph optimization, transaction management with rollback support, additional repository query methods, and comprehensive service layer unit tests.
-
-These improvements make the application more scalable, maintainable, and closer to production-level Spring Boot development.
-
----
-#Author
-Khadijaaa Ahmadova
+    |
+    v
+PostgreSQL
 
 
----
+
+
+@Scheduled
+    |
+    v
+ScheduledCleanupService
+    |
+    v
+File System
