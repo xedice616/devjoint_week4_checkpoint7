@@ -1,8 +1,8 @@
 spring:
   datasource:
-    url: ${DB_URL}
-    username: ${DB_USERNAME}
-    password: ${DB_PASSWORD}
+    url: jdbc:postgresql://localhost:7878/library_management_db
+    username: postgres
+    password: xedice2008
 
   jpa:
     hibernate:

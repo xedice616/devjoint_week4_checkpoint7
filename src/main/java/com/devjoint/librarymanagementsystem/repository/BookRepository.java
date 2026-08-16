@@ -58,8 +58,7 @@ public interface BookRepository extends JpaRepository<Book, Long>,
 
     // EntityGraph
 
-    @EntityGraph(
-            attributePaths = {"author", "loans"}
-    )
+    @EntityGraph(attributePaths = {"author", "loans"})
+    @Query("SELECT b FROM Book b")
     List<Book> findAllWithAuthorAndLoans();
 }
