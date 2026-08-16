@@ -14,6 +14,7 @@ import com.devjoint.librarymanagementsystem.specification.BookSpecification;
 
 import lombok.RequiredArgsConstructor;
 
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -94,7 +95,7 @@ public class BookServiceImpl implements BookService {
                 .map(bookMapper::toResponse);
     }
 
-
+    @CacheEvict(value = "books", key = "#id")
     @Transactional
     @Override
     public BookResponseDto updateBook(
@@ -125,6 +126,7 @@ public class BookServiceImpl implements BookService {
     }
 
 
+    @CacheEvict(value = "books", key = "#id")
     @Transactional
     @Override
     public void deleteBook(Long id) {
