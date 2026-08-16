@@ -1,8 +1,4 @@
 spring:
-  config:
-    activate:
-      on-profile: dev
-
   datasource:
     url: ${DB_URL}
     username: ${DB_USERNAME}
@@ -12,12 +8,21 @@ spring:
     hibernate:
       ddl-auto: update
     show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 5MB
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+  api-docs:
+    path: /v3/api-docs
 
 jwt:
   secret: ${JWT_SECRET}
-
-logging:
-  level:
-    root: INFO
-    com.devjoint.librarymanagementsystem: DEBUG
-    org.hibernate.SQL: DEBUG
+  expiration: ${JWT_EXPIRATION:86400000}
