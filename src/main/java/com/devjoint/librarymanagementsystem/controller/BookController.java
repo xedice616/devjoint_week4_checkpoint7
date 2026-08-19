@@ -5,7 +5,6 @@ import com.devjoint.librarymanagementsystem.dto.response.BookResponseDto;
 import com.devjoint.librarymanagementsystem.service.BookService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
-import io.swagger.v3.oas.annotations.enums.ParameterIn;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -23,13 +22,12 @@ import java.util.List;
 @RequestMapping("/api/books")
 @RequiredArgsConstructor
 @Tag(
-        name = "Book Management",
-        description = "Endpoints for creating, retrieving, updating, deleting and filtering books"
+        name = "Books",
+        description = "Endpoints for managing books"
 )
 public class BookController {
 
     private final BookService bookService;
-
 
     @Operation(
             summary = "Create a new book",
@@ -59,7 +57,6 @@ public class BookController {
 
         return bookService.createBook(requestDto);
     }
-
 
     @Operation(
             summary = "Get book by ID",
@@ -91,15 +88,20 @@ public class BookController {
         return bookService.getBookById(id);
     }
 
-
     @Operation(
             summary = "Get all books",
             description = "Returns a paginated and sorted list of books."
     )
-    @ApiResponse(
-            responseCode = "200",
-            description = "Books retrieved successfully"
-    )
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Books retrieved successfully"
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "Invalid pagination or sorting parameters"
+            )
+    })
     @GetMapping
     public Page<BookResponseDto> getAllBooks(
 
@@ -135,7 +137,6 @@ public class BookController {
         );
     }
 
-
     @Operation(
             summary = "Update a book",
             description = "Updates the information of an existing book."
@@ -169,7 +170,6 @@ public class BookController {
         return bookService.updateBook(id, requestDto);
     }
 
-
     @Operation(
             summary = "Delete a book",
             description = "Deletes an existing book by its ID."
@@ -198,15 +198,20 @@ public class BookController {
         bookService.deleteBook(id);
     }
 
-
     @Operation(
             summary = "Search books by title",
             description = "Searches books by title with pagination and sorting."
     )
-    @ApiResponse(
-            responseCode = "200",
-            description = "Search results retrieved successfully"
-    )
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Search results retrieved successfully"
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "Invalid search or pagination parameters"
+            )
+    })
     @GetMapping("/search")
     public Page<BookResponseDto> searchBooksByTitle(
 
@@ -217,12 +222,28 @@ public class BookController {
             )
             @RequestParam String title,
 
+            @Parameter(
+                    description = "Page number (zero-based)",
+                    example = "0"
+            )
             @RequestParam(defaultValue = "0") int page,
 
+            @Parameter(
+                    description = "Number of books per page",
+                    example = "5"
+            )
             @RequestParam(defaultValue = "5") int size,
 
+            @Parameter(
+                    description = "Field used for sorting",
+                    example = "title"
+            )
             @RequestParam(defaultValue = "id") String sortBy,
 
+            @Parameter(
+                    description = "Sorting direction",
+                    example = "asc"
+            )
             @RequestParam(defaultValue = "asc") String sortDirection) {
 
         return bookService.searchBooksByTitle(
@@ -233,7 +254,6 @@ public class BookController {
                 sortDirection
         );
     }
-
 
     @Operation(
             summary = "Get available books",
@@ -249,15 +269,20 @@ public class BookController {
         return bookService.getAvailableBooks();
     }
 
-
     @Operation(
             summary = "Get books published after a specific year",
             description = "Returns books whose publication year is greater than or equal to the specified year."
     )
-    @ApiResponse(
-            responseCode = "200",
-            description = "Books retrieved successfully"
-    )
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Books retrieved successfully"
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "Invalid publication year"
+            )
+    })
     @GetMapping("/published-after/{year}")
     public List<BookResponseDto> getBooksPublishedAfter(
 
@@ -271,15 +296,20 @@ public class BookController {
         return bookService.getBooksPublishedAfter(year);
     }
 
-
     @Operation(
             summary = "Get books by publication year",
             description = "Returns books published in the specified year."
     )
-    @ApiResponse(
-            responseCode = "200",
-            description = "Books retrieved successfully"
-    )
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Books retrieved successfully"
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "Invalid publication year"
+            )
+    })
     @GetMapping("/publication-year/{year}")
     public List<BookResponseDto> getBooksByPublicationYear(
 
@@ -293,15 +323,20 @@ public class BookController {
         return bookService.getBooksByPublicationYear(year);
     }
 
-
     @Operation(
             summary = "Filter books",
             description = "Filters books by title, publication year and availability with pagination and sorting."
     )
-    @ApiResponse(
-            responseCode = "200",
-            description = "Filtered books retrieved successfully"
-    )
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Filtered books retrieved successfully"
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "Invalid filter, pagination or sorting parameters"
+            )
+    })
     @GetMapping("/filter")
     public Page<BookResponseDto> filterBooks(
 
@@ -323,12 +358,28 @@ public class BookController {
             )
             @RequestParam(required = false) Boolean available,
 
+            @Parameter(
+                    description = "Page number (zero-based)",
+                    example = "0"
+            )
             @RequestParam(defaultValue = "0") int page,
 
+            @Parameter(
+                    description = "Number of books per page",
+                    example = "5"
+            )
             @RequestParam(defaultValue = "5") int size,
 
+            @Parameter(
+                    description = "Field used for sorting",
+                    example = "title"
+            )
             @RequestParam(defaultValue = "id") String sortBy,
 
+            @Parameter(
+                    description = "Sorting direction",
+                    example = "asc"
+            )
             @RequestParam(defaultValue = "asc") String sortDirection) {
 
         return bookService.filterBooks(
@@ -341,7 +392,6 @@ public class BookController {
                 sortDirection
         );
     }
-
 
     @Operation(
             summary = "Get books with author and loans",
