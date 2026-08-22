@@ -26,3 +26,7 @@ springdoc:
 jwt:
   secret: ${JWT_SECRET}
   expiration: ${JWT_EXPIRATION:86400000}
+
+app:
+  notification:
+    email: ${NOTIFICATION_EMAIL}

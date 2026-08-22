@@ -1,5 +1,6 @@
 package com.devjoint.librarymanagementsystem.service.impl;
 
+import com.devjoint.librarymanagementsystem.config.AppProperties;
 import com.devjoint.librarymanagementsystem.dto.request.BookRequestDto;
 import com.devjoint.librarymanagementsystem.dto.response.BookResponseDto;
 import com.devjoint.librarymanagementsystem.entity.Author;
@@ -35,6 +36,8 @@ public class BookServiceImpl implements BookService {
     private final BookMapper bookMapper;
     private final NotificationService notificationService;
 
+    private final AppProperties appNotificationProperties;
+
 
     @Transactional
     @Override
@@ -51,8 +54,9 @@ public class BookServiceImpl implements BookService {
         book.setAuthor(author);
 
         Book savedBook = bookRepository.save(book);
+
         notificationService.sendEmailNotification(
-                "xadicadigital@gmail.com",
+                appNotificationProperties.getEmail(),
                 "Your book has been created successfully."
         );
 
@@ -60,7 +64,7 @@ public class BookServiceImpl implements BookService {
     }
 
 
-    @Cacheable("books")
+    @Cacheable(value = "books", key = "#id")
     @Override
     public BookResponseDto getBookById(Long id) {
 

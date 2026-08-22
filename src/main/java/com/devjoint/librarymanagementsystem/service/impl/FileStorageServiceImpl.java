@@ -77,11 +77,21 @@ public class FileStorageServiceImpl implements FileStorageService {
     @Override
     public byte[] downloadFile(String fileName) throws IOException {
 
-        Path filePath = Paths.get(UPLOAD_DIR)
+        Path uploadPath = Paths.get(UPLOAD_DIR)
+                .toAbsolutePath()
+                .normalize();
+
+        Path filePath = uploadPath
                 .resolve(fileName)
                 .normalize();
 
-        if (!Files.exists(filePath)) {
+        if (!filePath.startsWith(uploadPath)) {
+            throw new SecurityException(
+                    "Invalid file path."
+            );
+        }
+
+        if (!Files.exists(filePath) || !Files.isRegularFile(filePath)) {
             throw new IllegalArgumentException(
                     "File not found: " + fileName
             );

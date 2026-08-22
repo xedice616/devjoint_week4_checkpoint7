@@ -16,6 +16,10 @@ spring:
 jwt:
   secret: ${JWT_SECRET}
 
+app:
+  notification:
+    email: ${NOTIFICATION_EMAIL}
+
 logging:
   level:
     root: WARN
